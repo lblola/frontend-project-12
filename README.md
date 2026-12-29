@@ -7,6 +7,8 @@
 Учебный проект Хекслета: https://ru.hexlet.io/programs/frontend
 Как это должно работать: https://files.hexlet.app/a/ose685
 
+Приложение: https://frontend-project-12-gpyr.onrender.com
+
 
 ## Стек
 
