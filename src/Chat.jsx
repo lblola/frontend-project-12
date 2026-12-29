@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { ActionIcon, Box, Button, Container, Flex, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
+import { ActionIcon, Box, Button, Container, Flex, Group, Menu, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import useAuthStore from './authStore.js'
 import useChatStore from './chatStore.js'
+import ChannelModal from './ChannelModal.jsx'
 
 async function getData(path, token) {
   const response = await fetch(`/api/v1/${path}`, {
@@ -21,6 +22,8 @@ function Chat({ socket }) {
   const [error, setError] = useState('')
   const currentChannelId = useChatStore((state) => state.currentChannelId)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
+  const modal = useChatStore((state) => state.modal)
+  const setModal = useChatStore((state) => state.setModal)
   const channels = useQuery({
     queryKey: ['channels', token],
     queryFn: () => getData('channels', token),
@@ -33,10 +36,23 @@ function Chat({ socket }) {
   useEffect(() => {
     const refresh = () => queryClient.invalidateQueries({ queryKey: ['messages', token] })
     socket.on('newMessage', refresh)
-    socket.on('connect', refresh)
+    const refreshChannels = () => queryClient.invalidateQueries({ queryKey: ['channels', token] })
+    const removeChannel = ({ id }) => {
+      if (useChatStore.getState().currentChannelId === id) useChatStore.getState().setCurrentChannelId(null)
+      refreshChannels()
+      refresh()
+    }
+    const reconnect = () => { refreshChannels(); refresh() }
+    socket.on('newChannel', refreshChannels)
+    socket.on('renameChannel', refreshChannels)
+    socket.on('removeChannel', removeChannel)
+    socket.on('connect', reconnect)
     return () => {
       socket.off('newMessage', refresh)
-      socket.off('connect', refresh)
+      socket.off('newChannel', refreshChannels)
+      socket.off('renameChannel', refreshChannels)
+      socket.off('removeChannel', removeChannel)
+      socket.off('connect', reconnect)
     }
   }, [socket, token, queryClient])
 
@@ -74,32 +90,46 @@ function Chat({ socket }) {
   return (
     <Container size="xl" py="md">
       <Paper withBorder shadow="sm" radius="md" style={{ overflow: 'hidden' }}>
-        <Flex mih="calc(100vh - 120px)">
+        <Flex h="calc(100dvh - 120px)" mih={300}>
         <Stack component="aside" gap="xs" bg="gray.0" p="md" w={{ base: 130, sm: 230 }} style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
-          <Title order={3} mb="md">Каналы</Title>
+          <Group justify="space-between" mb="md" wrap="nowrap">
+            <Title order={3}>Каналы</Title>
+            <ActionIcon variant="subtle" aria-label="Добавить канал" onClick={() => setModal({ type: 'add' })}>＋</ActionIcon>
+          </Group>
+          <ScrollArea flex={1}>
           {channels.data.map((channel) => (
+            <Group key={channel.id} gap={0} wrap="nowrap">
             <Button
-              key={channel.id}
               variant={channel.id === currentChannel?.id ? 'light' : 'subtle'}
               color="gray"
               justify="start"
-              fullWidth
+              flex={1}
+              miw={0}
               onClick={() => setCurrentChannelId(channel.id)}
             >
-              # {channel.name}
+              <Text truncate># {channel.name}</Text>
             </Button>
+            {channel.removable && <Menu>
+              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`Управление каналом ${channel.name}`}>⌄</ActionIcon></Menu.Target>
+              <Menu.Dropdown>
+                <Menu.Item onClick={() => setModal({ type: 'remove', channel })}>Удалить</Menu.Item>
+                <Menu.Item onClick={() => setModal({ type: 'rename', channel })}>Переименовать</Menu.Item>
+              </Menu.Dropdown>
+            </Menu>}
+            </Group>
           ))}
+          </ScrollArea>
         </Stack>
-        <Flex component="main" direction="column" flex={1} miw={0}>
+        <Flex component="main" direction="column" flex={1} miw={0} style={{ minHeight: 0 }}>
           <Box bg="gray.0" p="md" style={{ boxShadow: 'var(--mantine-shadow-xs)' }}>
-            <Title order={4}>{currentChannel ? `# ${currentChannel.name}` : 'Нет каналов'}</Title>
+            <Title order={4} style={{ overflowWrap: 'anywhere' }}>{currentChannel ? `# ${currentChannel.name}` : 'Нет каналов'}</Title>
             <Text c="dimmed" size="sm">{count} {messageWord}</Text>
           </Box>
-          <ScrollArea flex={1} p="xl">
+          <ScrollArea flex={1} p="xl" style={{ minHeight: 0 }}>
           <Stack gap="md">
           {channelMessages.map((message) => (
             <Paper key={message.id}>
-              <Text><Text component="span" fw={700}>{message.username}</Text>: {message.body}</Text>
+              <Text style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {message.body}</Text>
             </Paper>
           ))}
           </Stack>
@@ -110,6 +140,7 @@ function Chat({ socket }) {
         </Flex>
         </Flex>
       </Paper>
+      {modal && <ChannelModal key={`${modal.type}-${modal.channel?.id ?? ''}`} modal={modal} channels={channels.data} />}
     </Container>
   )
 }
