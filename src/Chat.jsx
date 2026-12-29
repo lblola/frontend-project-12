@@ -1,4 +1,4 @@
-import { Button, Container, Flex, Paper, Stack, Text, TextInput, Title } from '@mantine/core'
+import { ActionIcon, Box, Button, Container, Flex, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQuery } from '@tanstack/react-query'
 import useAuthStore from './authStore.js'
 import useChatStore from './chatStore.js'
@@ -29,35 +29,48 @@ function Chat() {
 
   const currentChannel = channels.data.find((channel) => channel.id === currentChannelId) ?? channels.data[0]
   const channelMessages = messages.data.filter((message) => message.channelId === currentChannel?.id)
+  const count = channelMessages.length
+  const messageWord = { one: 'сообщение', few: 'сообщения', many: 'сообщений', other: 'сообщения' }[new Intl.PluralRules('ru').select(count)]
 
   return (
-    <Container size="lg" py="xl">
-      <Flex gap="xl" align="start">
-        <Stack component="aside" gap="xs">
-          <Title order={2}>Каналы</Title>
+    <Container size="xl" py="md">
+      <Paper withBorder shadow="sm" radius="md" style={{ overflow: 'hidden' }}>
+        <Flex mih="calc(100vh - 120px)">
+        <Stack component="aside" gap="xs" bg="gray.0" p="md" w={{ base: 130, sm: 230 }} style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
+          <Title order={3} mb="md">Каналы</Title>
           {channels.data.map((channel) => (
             <Button
               key={channel.id}
-              variant={channel.id === currentChannel?.id ? 'filled' : 'subtle'}
+              variant={channel.id === currentChannel?.id ? 'light' : 'subtle'}
+              color="gray"
+              justify="start"
+              fullWidth
               onClick={() => setCurrentChannelId(channel.id)}
             >
               # {channel.name}
             </Button>
           ))}
         </Stack>
-        <Stack component="main" flex={1}>
-          <Title order={2}>{currentChannel ? `# ${currentChannel.name}` : 'Нет каналов'}</Title>
+        <Flex component="main" direction="column" flex={1} miw={0}>
+          <Box bg="gray.0" p="md" style={{ boxShadow: 'var(--mantine-shadow-xs)' }}>
+            <Title order={4}>{currentChannel ? `# ${currentChannel.name}` : 'Нет каналов'}</Title>
+            <Text c="dimmed" size="sm">{count} {messageWord}</Text>
+          </Box>
+          <ScrollArea flex={1} p="xl">
+          <Stack gap="md">
           {channelMessages.map((message) => (
             <Paper key={message.id}>
               <Text><Text component="span" fw={700}>{message.username}</Text>: {message.body}</Text>
             </Paper>
           ))}
-          <form onSubmit={(event) => event.preventDefault()}>
-            <TextInput aria-label="Новое сообщение" placeholder="Введите сообщение" />
-            <Button type="submit" mt="sm" disabled>Отправить</Button>
-          </form>
-        </Stack>
-      </Flex>
+          </Stack>
+          </ScrollArea>
+          <Box component="form" p="xl" onSubmit={(event) => event.preventDefault()}>
+            <TextInput aria-label="Новое сообщение" placeholder="Введите сообщение..." size="md" rightSection={<ActionIcon type="submit" variant="subtle" aria-label="Отправить" disabled>➜</ActionIcon>} />
+          </Box>
+        </Flex>
+        </Flex>
+      </Paper>
     </Container>
   )
 }

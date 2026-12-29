@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Button, Container, PasswordInput, Text, TextInput, Title } from '@mantine/core'
+import { Anchor, Button, Center, Container, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
@@ -41,27 +41,44 @@ function Login() {
   }
 
   return (
-    <Container size="xs" py="xl">
-      <Title order={1}>Вход</Title>
-      <form onSubmit={form.onSubmit(handleSubmit)}>
-        <TextInput label="Имя пользователя" name="username" {...form.getInputProps('username')} />
-        <PasswordInput label="Пароль" name="password" {...form.getInputProps('password')} />
-        {error && <Text c="red" role="alert">{error}</Text>}
-        <Button type="submit" mt="md" loading={loading}>Войти</Button>
-      </form>
-    </Container>
+    <Center mih="calc(100vh - 70px)" p="md">
+      <Paper withBorder shadow="sm" radius="md" p={{ base: 'xl', sm: 48 }} w="100%" maw={600}>
+        <Title order={1} ta="center" mb="xl">Войти</Title>
+        <form onSubmit={form.onSubmit(handleSubmit)}>
+          <Stack gap="md">
+            <TextInput label="Ваш ник" name="username" size="md" {...form.getInputProps('username')} />
+            <PasswordInput label="Пароль" name="password" size="md" {...form.getInputProps('password')} error={error || undefined} />
+            <Button type="submit" variant="outline" size="md" loading={loading}>Войти</Button>
+          </Stack>
+        </form>
+      </Paper>
+    </Center>
   )
 }
 
 function App() {
   const token = useAuthStore((state) => state.token)
+  const setToken = useAuthStore((state) => state.setToken)
 
   return (
     <BrowserRouter>
+      <Paper component="header" withBorder radius={0}>
+        <Container size="xl">
+          <Group justify="space-between" h={70}>
+            <Anchor component={Link} to="/" c="dark" fw={700} size="xl" underline="never">Hexlet Chat</Anchor>
+            {token && <Button variant="outline" onClick={() => setToken(null)}>Выйти</Button>}
+          </Group>
+        </Container>
+      </Paper>
       <Routes>
         <Route path="/" element={token ? <Chat /> : <Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/404" element={<Container py="xl"><Title>Страница не найдена</Title><Link to="/">На главную</Link></Container>} />
+        <Route path="/404" element={
+          <Stack align="center" gap="md" pt={100}>
+            <Title order={2} c="dimmed">Страница не найдена</Title>
+            <Text c="dimmed">Но вы можете перейти <Anchor component={Link} to="/">на главную страницу</Anchor></Text>
+          </Stack>
+        } />
         <Route path="*" element={<Navigate to="/404" replace />} />
       </Routes>
     </BrowserRouter>
