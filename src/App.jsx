@@ -3,6 +3,7 @@ import { Button, Container, PasswordInput, Text, TextInput, Title } from '@manti
 import { useForm } from '@mantine/form'
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
+import Chat from './Chat.jsx'
 
 function Login() {
   const navigate = useNavigate()
@@ -58,7 +59,7 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={token ? <Container py="xl"><Title>Чат</Title></Container> : <Navigate to="/login" replace />} />
+        <Route path="/" element={token ? <Chat /> : <Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/404" element={<Container py="xl"><Title>Страница не найдена</Title><Link to="/">На главную</Link></Container>} />
         <Route path="*" element={<Navigate to="/404" replace />} />
