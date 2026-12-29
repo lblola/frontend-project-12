@@ -75,6 +75,8 @@ test('вход, создание канала и выход', async () => {
   await page.getByLabelText('Пароль', { exact: true }).fill('admin')
   await page.getByRole('button', { name: 'Войти' }).click()
   await expect.element(page.getByRole('heading', { name: '# general' })).toBeVisible()
+  await expect.element(page.getByRole('button', { name: '# general', exact: true })).toBeVisible()
+  await expect.element(page.getByText('# general')).toBeVisible()
   await page.getByRole('button', { name: '+', exact: true }).click()
   await page.getByLabelText('Имя канала').fill('testing')
   await page.getByRole('dialog').getByRole('button', { name: 'Отправить', exact: true }).click()
