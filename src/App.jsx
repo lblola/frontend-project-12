@@ -7,7 +7,7 @@ import Chat from './Chat.jsx'
 
 function Login() {
   const navigate = useNavigate()
-  const setToken = useAuthStore((state) => state.setToken)
+  const setUser = useAuthStore((state) => state.setUser)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const form = useForm({
@@ -30,8 +30,8 @@ function Login() {
       }
       if (!response.ok) throw new Error('Request failed')
 
-      const { token } = await response.json()
-      setToken(token)
+      const { token, username } = await response.json()
+      setUser({ token, username })
       navigate('/', { replace: true })
     } catch {
       setError('Не удалось подключиться к серверу')
@@ -56,9 +56,10 @@ function Login() {
   )
 }
 
-function App() {
+function App({ socket }) {
   const token = useAuthStore((state) => state.token)
-  const setToken = useAuthStore((state) => state.setToken)
+  const username = useAuthStore((state) => state.username)
+  const setUser = useAuthStore((state) => state.setUser)
 
   return (
     <BrowserRouter>
@@ -66,12 +67,12 @@ function App() {
         <Container size="xl">
           <Group justify="space-between" h={70}>
             <Anchor component={Link} to="/" c="dark" fw={700} size="xl" underline="never">Hexlet Chat</Anchor>
-            {token && <Button variant="outline" onClick={() => setToken(null)}>Выйти</Button>}
+            {token && username && <Button variant="outline" onClick={() => setUser({ token: null, username: null })}>Выйти</Button>}
           </Group>
         </Container>
       </Paper>
       <Routes>
-        <Route path="/" element={token ? <Chat /> : <Navigate to="/login" replace />} />
+        <Route path="/" element={token && username ? <Chat socket={socket} /> : <Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
         <Route path="/404" element={
           <Stack align="center" gap="md" pt={100}>

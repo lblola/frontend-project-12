@@ -4,7 +4,8 @@ import { persist } from 'zustand/middleware'
 const useAuthStore = create(persist(
   (set) => ({
     token: null,
-    setToken: (token) => set({ token }),
+    username: null,
+    setUser: (user) => set(user),
   }),
   { name: 'auth' },
 ))
