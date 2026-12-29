@@ -1,0 +1,17 @@
+export default {
+  appName: 'Hexlet Chat',
+  login: 'Войти', logout: 'Выйти', nickname: 'Ваш ник', password: 'Пароль',
+  noAccount: 'Нет аккаунта?', signup: 'Регистрация', register: 'Зарегистрироваться',
+  username: 'Имя пользователя', confirmPassword: 'Подтвердите пароль',
+  invalidLogin: 'Неверные имя пользователя или пароль', connectionError: 'Не удалось подключиться к серверу',
+  signupError: 'Не удалось зарегистрироваться. Проверьте соединение.', userExists: 'Такой пользователь уже существует',
+  length: 'От 3 до 20 символов', required: 'Обязательное поле', passwordLength: 'Не менее 6 символов', passwordsMatch: 'Пароли должны совпадать',
+  notFound: 'Страница не найдена', goTo: 'Но вы можете перейти', homePage: 'на главную страницу',
+  loading: 'Загрузка...', chatError: 'Не удалось загрузить данные чата', sendError: 'Не удалось отправить сообщение. Проверьте соединение.',
+  channels: 'Каналы', addChannel: 'Добавить канал', renameChannel: 'Переименовать канал', removeChannel: 'Удалить канал',
+  manageChannel: 'Управление каналом {{name}}', channelName: 'Имя канала', uniqueName: 'Имя должно быть уникальным', noChannels: 'Нет каналов',
+  delete: 'Удалить', rename: 'Переименовать', cancel: 'Отменить', send: 'Отправить', confirm: 'Уверены?',
+  close: 'Закрыть', togglePassword: 'Показать или скрыть пароль',
+  channelError: 'Не удалось выполнить действие. Проверьте соединение.', newMessage: 'Новое сообщение', messagePlaceholder: 'Введите сообщение...',
+  messageCount_one: '{{count}} сообщение', messageCount_few: '{{count}} сообщения', messageCount_many: '{{count}} сообщений', messageCount_other: '{{count}} сообщения',
+}

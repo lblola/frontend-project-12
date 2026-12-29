@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import useAuthStore from './authStore.js'
 import useChatStore from './chatStore.js'
 import ChannelModal from './ChannelModal.jsx'
+import { useTranslation } from 'react-i18next'
 
 async function getData(path, token) {
   const response = await fetch(`/api/v1/${path}`, {
@@ -14,6 +15,7 @@ async function getData(path, token) {
 }
 
 function Chat({ socket }) {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const queryClient = useQueryClient()
@@ -73,19 +75,18 @@ function Chat({ socket }) {
       setBody('')
       queryClient.invalidateQueries({ queryKey: ['messages', token] })
     } catch {
-      setError('Не удалось отправить сообщение. Проверьте соединение.')
+      setError(t('sendError'))
     } finally {
       setSending(false)
     }
   }
 
-  if (channels.isPending || messages.isPending) return <Text p="xl">Загрузка...</Text>
-  if (channels.isError || messages.isError) return <Text p="xl" c="red">Не удалось загрузить данные чата</Text>
+  if (channels.isPending || messages.isPending) return <Text p="xl">{t('loading')}</Text>
+  if (channels.isError || messages.isError) return <Text p="xl" c="red">{t('chatError')}</Text>
 
   const currentChannel = channels.data.find((channel) => channel.id === currentChannelId) ?? channels.data.find((channel) => channel.name === 'general') ?? channels.data[0]
   const channelMessages = messages.data.filter((message) => message.channelId === currentChannel?.id)
   const count = channelMessages.length
-  const messageWord = { one: 'сообщение', few: 'сообщения', many: 'сообщений', other: 'сообщения' }[new Intl.PluralRules('ru').select(count)]
 
   return (
     <Container size="xl" py="md">
@@ -93,8 +94,8 @@ function Chat({ socket }) {
         <Flex h="calc(100dvh - 120px)" mih={300}>
         <Stack component="aside" gap="xs" bg="gray.0" p="md" w={{ base: 130, sm: 230 }} style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
           <Group justify="space-between" mb="md" wrap="nowrap">
-            <Title order={3}>Каналы</Title>
-            <ActionIcon variant="subtle" aria-label="Добавить канал" onClick={() => setModal({ type: 'add' })}>＋</ActionIcon>
+            <Title order={3}>{t('channels')}</Title>
+            <ActionIcon variant="subtle" aria-label={t('addChannel')} onClick={() => setModal({ type: 'add' })}>＋</ActionIcon>
           </Group>
           <ScrollArea flex={1}>
           {channels.data.map((channel) => (
@@ -110,10 +111,10 @@ function Chat({ socket }) {
               <Text truncate># {channel.name}</Text>
             </Button>
             {channel.removable && <Menu>
-              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={`Управление каналом ${channel.name}`}>⌄</ActionIcon></Menu.Target>
+              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={t('manageChannel', { name: channel.name })}>⌄</ActionIcon></Menu.Target>
               <Menu.Dropdown>
-                <Menu.Item onClick={() => setModal({ type: 'remove', channel })}>Удалить</Menu.Item>
-                <Menu.Item onClick={() => setModal({ type: 'rename', channel })}>Переименовать</Menu.Item>
+                <Menu.Item onClick={() => setModal({ type: 'remove', channel })}>{t('delete')}</Menu.Item>
+                <Menu.Item onClick={() => setModal({ type: 'rename', channel })}>{t('rename')}</Menu.Item>
               </Menu.Dropdown>
             </Menu>}
             </Group>
@@ -122,8 +123,8 @@ function Chat({ socket }) {
         </Stack>
         <Flex component="main" direction="column" flex={1} miw={0} style={{ minHeight: 0 }}>
           <Box bg="gray.0" p="md" style={{ boxShadow: 'var(--mantine-shadow-xs)' }}>
-            <Title order={4} style={{ overflowWrap: 'anywhere' }}>{currentChannel ? `# ${currentChannel.name}` : 'Нет каналов'}</Title>
-            <Text c="dimmed" size="sm">{count} {messageWord}</Text>
+            <Title order={4} style={{ overflowWrap: 'anywhere' }}>{currentChannel ? `# ${currentChannel.name}` : t('noChannels')}</Title>
+            <Text c="dimmed" size="sm">{t('messageCount', { count })}</Text>
           </Box>
           <ScrollArea flex={1} p="xl" style={{ minHeight: 0 }}>
           <Stack gap="md">
@@ -135,7 +136,7 @@ function Chat({ socket }) {
           </Stack>
           </ScrollArea>
           <Box component="form" p="xl" onSubmit={sendMessage}>
-            <TextInput aria-label="Новое сообщение" placeholder="Введите сообщение..." size="md" value={body} onChange={(event) => setBody(event.currentTarget.value)} disabled={sending || !currentChannel} error={error || undefined} rightSection={<ActionIcon type="submit" variant="subtle" aria-label="Отправить" loading={sending} disabled={!body.trim() || !currentChannel}>➜</ActionIcon>} />
+            <TextInput aria-label={t('newMessage')} placeholder={t('messagePlaceholder')} size="md" value={body} onChange={(event) => setBody(event.currentTarget.value)} disabled={sending || !currentChannel} error={error || undefined} rightSection={<ActionIcon type="submit" variant="subtle" aria-label={t('send')} loading={sending} disabled={!body.trim() || !currentChannel}>➜</ActionIcon>} />
           </Box>
         </Flex>
         </Flex>

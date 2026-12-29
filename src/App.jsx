@@ -5,8 +5,10 @@ import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react
 import useAuthStore from './authStore.js'
 import Chat from './Chat.jsx'
 import Signup from './Signup.jsx'
+import { useTranslation } from 'react-i18next'
 
 function Login() {
+  const { t } = useTranslation()
   const navigate = useNavigate()
   const setUser = useAuthStore((state) => state.setUser)
   const [error, setError] = useState('')
@@ -26,7 +28,7 @@ function Login() {
       })
 
       if (response.status === 401) {
-        setError('Неверные имя пользователя или пароль')
+        setError(t('invalidLogin'))
         return
       }
       if (!response.ok) throw new Error('Request failed')
@@ -35,7 +37,7 @@ function Login() {
       setUser({ token, username })
       navigate('/', { replace: true })
     } catch {
-      setError('Не удалось подключиться к серверу')
+      setError(t('connectionError'))
     } finally {
       setLoading(false)
     }
@@ -44,21 +46,22 @@ function Login() {
   return (
     <Center mih="calc(100vh - 70px)" p="md">
       <Paper withBorder shadow="sm" radius="md" p={{ base: 'xl', sm: 48 }} w="100%" maw={600}>
-        <Title order={1} ta="center" mb="xl">Войти</Title>
+        <Title order={1} ta="center" mb="xl">{t('login')}</Title>
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
-            <TextInput label="Ваш ник" name="username" size="md" {...form.getInputProps('username')} />
-            <PasswordInput label="Пароль" name="password" size="md" {...form.getInputProps('password')} error={error || undefined} />
-            <Button type="submit" variant="outline" size="md" loading={loading}>Войти</Button>
+            <TextInput label={t('nickname')} name="username" size="md" {...form.getInputProps('username')} />
+            <PasswordInput label={t('password')} name="password" size="md" visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('password')} error={error || undefined} />
+            <Button type="submit" variant="outline" size="md" loading={loading}>{t('login')}</Button>
           </Stack>
         </form>
-        <Text ta="center" mt="xl">Нет аккаунта? <Anchor component={Link} to="/signup">Регистрация</Anchor></Text>
+        <Text ta="center" mt="xl">{t('noAccount')} <Anchor component={Link} to="/signup">{t('signup')}</Anchor></Text>
       </Paper>
     </Center>
   )
 }
 
 function App({ socket }) {
+  const { t } = useTranslation()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const setUser = useAuthStore((state) => state.setUser)
@@ -68,8 +71,8 @@ function App({ socket }) {
       <Paper component="header" withBorder radius={0}>
         <Container size="xl">
           <Group justify="space-between" h={70}>
-            <Anchor component={Link} to="/" c="dark" fw={700} size="xl" underline="never">Hexlet Chat</Anchor>
-            {token && username && <Button variant="outline" onClick={() => setUser({ token: null, username: null })}>Выйти</Button>}
+            <Anchor component={Link} to="/" c="dark" fw={700} size="xl" underline="never">{t('appName')}</Anchor>
+            {token && username && <Button variant="outline" onClick={() => setUser({ token: null, username: null })}>{t('logout')}</Button>}
           </Group>
         </Container>
       </Paper>
@@ -79,8 +82,8 @@ function App({ socket }) {
         <Route path="/signup" element={<Signup />} />
         <Route path="/404" element={
           <Stack align="center" gap="md" pt={100}>
-            <Title order={2} c="dimmed">Страница не найдена</Title>
-            <Text c="dimmed">Но вы можете перейти <Anchor component={Link} to="/">на главную страницу</Anchor></Text>
+            <Title order={2} c="dimmed">{t('notFound')}</Title>
+            <Text c="dimmed">{t('goTo')} <Anchor component={Link} to="/">{t('homePage')}</Anchor></Text>
           </Stack>
         } />
         <Route path="*" element={<Navigate to="/404" replace />} />
