@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { io } from 'socket.io-client'
 import init from './init.jsx'
-import './index.css'
+import '@mantine/core/styles.css'
 
 const socket = io()
 const app = await init(socket)
