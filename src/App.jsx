@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Anchor, Button, Center, Container, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router'
@@ -6,6 +6,7 @@ import useAuthStore from './authStore.js'
 import Chat from './Chat.jsx'
 import Signup from './Signup.jsx'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '@mantine/notifications'
 
 function Login() {
   const { t } = useTranslation()
@@ -38,6 +39,7 @@ function Login() {
       navigate('/', { replace: true })
     } catch {
       setError(t('connectionError'))
+      notifications.show({ id: 'connection-error', color: 'red', message: t('connectionError') })
     } finally {
       setLoading(false)
     }
@@ -65,6 +67,19 @@ function App({ socket }) {
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const setUser = useAuthStore((state) => state.setUser)
+
+  useEffect(() => {
+    const showOffline = () => notifications.show({ id: 'offline', color: 'red', message: t('offline'), autoClose: false })
+    const hideOffline = () => notifications.hide('offline')
+    if (!navigator.onLine) showOffline()
+    window.addEventListener('offline', showOffline)
+    window.addEventListener('online', hideOffline)
+    return () => {
+      window.removeEventListener('offline', showOffline)
+      window.removeEventListener('online', hideOffline)
+      notifications.hide('offline')
+    }
+  }, [t])
 
   return (
     <BrowserRouter>

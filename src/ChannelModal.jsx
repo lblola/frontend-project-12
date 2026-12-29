@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import useAuthStore from './authStore.js'
 import useChatStore from './chatStore.js'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '@mantine/notifications'
 
 function ChannelModal({ modal, channels }) {
   const { t } = useTranslation()
@@ -33,6 +34,8 @@ function ChannelModal({ modal, channels }) {
       return response.json()
     },
     onSuccess: async (channel) => {
+      const messages = { add: 'channelCreated', rename: 'channelRenamed', remove: 'channelRemoved' }
+      notifications.show({ color: 'green', message: t(messages[modal.type]) })
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['channels', token] }),
         queryClient.invalidateQueries({ queryKey: ['messages', token] }),
@@ -41,6 +44,7 @@ function ChannelModal({ modal, channels }) {
       if (modal.type === 'remove' && useChatStore.getState().currentChannelId === modal.channel.id) setCurrentChannelId(null)
       setModal(null)
     },
+    onError: () => notifications.show({ id: 'channel-error', color: 'red', message: t('channelError') }),
   })
   const titles = { add: t('addChannel'), rename: t('renameChannel'), remove: t('removeChannel') }
 

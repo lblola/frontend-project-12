@@ -1,12 +1,12 @@
 import App from './App.jsx'
 import { MantineProvider } from '@mantine/core'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { Notifications, notifications } from '@mantine/notifications'
 import i18next from 'i18next'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
 import ru from './locales/ru.js'
 
 export default async function init(socket) {
-  const queryClient = new QueryClient()
   const i18n = i18next.createInstance()
   await i18n.use(initReactI18next).init({
     lng: 'ru',
@@ -14,10 +14,15 @@ export default async function init(socket) {
     resources: { ru: { translation: ru } },
     interpolation: { escapeValue: false },
   })
+  const queryClient = new QueryClient({
+    queryCache: new QueryCache({
+      onError: () => notifications.show({ id: 'load-error', color: 'red', message: i18n.t('chatError') }),
+    }),
+  })
   document.title = i18n.t('appName')
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nextProvider i18n={i18n}><MantineProvider><App socket={socket} /></MantineProvider></I18nextProvider>
+      <I18nextProvider i18n={i18n}><MantineProvider><Notifications position="bottom-right" /><App socket={socket} /></MantineProvider></I18nextProvider>
     </QueryClientProvider>
   )
 }

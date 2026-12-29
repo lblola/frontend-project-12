@@ -12,6 +12,8 @@ export default {
   manageChannel: 'Управление каналом {{name}}', channelName: 'Имя канала', uniqueName: 'Имя должно быть уникальным', noChannels: 'Нет каналов',
   delete: 'Удалить', rename: 'Переименовать', cancel: 'Отменить', send: 'Отправить', confirm: 'Уверены?',
   close: 'Закрыть', togglePassword: 'Показать или скрыть пароль',
+  offline: 'Нет подключения к интернету',
+  channelCreated: 'Канал создан', channelRenamed: 'Канал переименован', channelRemoved: 'Канал удалён',
   channelError: 'Не удалось выполнить действие. Проверьте соединение.', newMessage: 'Новое сообщение', messagePlaceholder: 'Введите сообщение...',
   messageCount_one: '{{count}} сообщение', messageCount_few: '{{count}} сообщения', messageCount_many: '{{count}} сообщений', messageCount_other: '{{count}} сообщения',
 }

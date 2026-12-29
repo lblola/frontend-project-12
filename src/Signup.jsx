@@ -4,6 +4,7 @@ import { hasLength, useForm } from '@mantine/form'
 import { useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '@mantine/notifications'
 
 function Signup() {
   const { t } = useTranslation()
@@ -40,6 +41,7 @@ function Signup() {
       navigate('/', { replace: true })
     } catch {
       setError(t('signupError'))
+      notifications.show({ id: 'signup-error', color: 'red', message: t('signupError') })
     } finally {
       setLoading(false)
     }

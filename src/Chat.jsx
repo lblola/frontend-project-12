@@ -5,6 +5,7 @@ import useAuthStore from './authStore.js'
 import useChatStore from './chatStore.js'
 import ChannelModal from './ChannelModal.jsx'
 import { useTranslation } from 'react-i18next'
+import { notifications } from '@mantine/notifications'
 
 async function getData(path, token) {
   const response = await fetch(`/api/v1/${path}`, {
@@ -76,6 +77,7 @@ function Chat({ socket }) {
       queryClient.invalidateQueries({ queryKey: ['messages', token] })
     } catch {
       setError(t('sendError'))
+      notifications.show({ id: 'send-error', color: 'red', message: t('sendError') })
     } finally {
       setSending(false)
     }
