@@ -19,7 +19,10 @@
 ```bash
 git clone https://github.com/lblola/frontend-project-12.git
 cd frontend-project-12
+npm ci
 ```
+
+Для сбора ошибок укажите DSN проекта Sentry или Bugsink в `VITE_SENTRY_DSN` перед сборкой. Локально переменную можно записать в файл `.env.local` по примеру `.env.example`. На Render её нужно добавить в настройки Environment и заново собрать приложение. Значение DSN попадёт в клиентский код, поэтому не указывайте здесь секретные ключи.
 
 ## Использование
 
