@@ -4,6 +4,7 @@ import { useForm } from '@mantine/form'
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
 import Chat from './Chat.jsx'
+import Signup from './Signup.jsx'
 
 function Login() {
   const navigate = useNavigate()
@@ -51,6 +52,7 @@ function Login() {
             <Button type="submit" variant="outline" size="md" loading={loading}>Войти</Button>
           </Stack>
         </form>
+        <Text ta="center" mt="xl">Нет аккаунта? <Anchor component={Link} to="/signup">Регистрация</Anchor></Text>
       </Paper>
     </Center>
   )
@@ -74,6 +76,7 @@ function App({ socket }) {
       <Routes>
         <Route path="/" element={token && username ? <Chat socket={socket} /> : <Navigate to="/login" replace />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/signup" element={<Signup />} />
         <Route path="/404" element={
           <Stack align="center" gap="md" pt={100}>
             <Title order={2} c="dimmed">Страница не найдена</Title>
