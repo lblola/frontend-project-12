@@ -95,29 +95,32 @@ function Chat({ socket }) {
   const count = channelMessages.length
 
   return (
-    <Container size="xl" py="md">
+    <Container size={1172} py="md">
       <Paper withBorder shadow="sm" radius="md" style={{ overflow: 'hidden' }}>
-        <Flex h="calc(100dvh - 120px)" mih={300}>
+        <Flex h="calc(100dvh - 92px)" mih={300}>
         <Stack component="aside" gap="xs" bg="gray.0" p="md" w={{ base: 130, sm: 230 }} style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
           <Group justify="space-between" mb="md" wrap="nowrap">
             <Title order={3}>{t('channels')}</Title>
-            <ActionIcon variant="subtle" aria-label="+" onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
+            <ActionIcon variant="subtle" aria-label="+" onClick={() => setModal({ type: 'add' })}>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M12 7v10M7 12h10" /></svg>
+            </ActionIcon>
           </Group>
           <ScrollArea flex={1}>
           {channels.data.map((channel) => (
-            <Group key={channel.id} gap={0} wrap="nowrap">
+            <Group key={channel.id} gap={0} wrap="nowrap" bg={channel.id === currentChannel?.id ? 'gray.1' : undefined}>
             <Button
-              variant={channel.id === currentChannel?.id ? 'light' : 'subtle'}
+              variant="subtle"
               color="gray"
+              radius={0}
               justify="start"
               flex={1}
               miw={0}
               onClick={() => setCurrentChannelId(channel.id)}
             >
-              <Text truncate># {filter.clean(channel.name)}</Text>
+              <Text truncate fw={600}># {filter.clean(channel.name)}</Text>
             </Button>
             {channel.removable && <Menu>
-              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={t('manageChannel', { name: filter.clean(channel.name) })}>⌄</ActionIcon></Menu.Target>
+              <Menu.Target><ActionIcon variant="subtle" color="gray" size={36} radius={0} aria-label={t('manageChannel', { name: filter.clean(channel.name) })}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></ActionIcon></Menu.Target>
               <Menu.Dropdown>
                 <Menu.Item onClick={() => setModal({ type: 'remove', channel })}>{t('delete')}</Menu.Item>
                 <Menu.Item onClick={() => setModal({ type: 'rename', channel })}>{t('rename')}</Menu.Item>
@@ -135,14 +138,12 @@ function Chat({ socket }) {
           <ScrollArea flex={1} p="xl" style={{ minHeight: 0 }}>
           <Stack gap="md">
           {channelMessages.map((message) => (
-            <Paper key={message.id}>
-              <Text style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {filter.clean(message.body)}</Text>
-            </Paper>
+            <Text key={message.id} size="md" style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {filter.clean(message.body)}</Text>
           ))}
           </Stack>
           </ScrollArea>
-          <Box component="form" p="xl" onSubmit={sendMessage}>
-            <TextInput aria-label={t('newMessage')} placeholder={t('messagePlaceholder')} size="md" value={body} onChange={(event) => setBody(event.currentTarget.value)} disabled={sending || !currentChannel} error={error || undefined} rightSection={<ActionIcon type="submit" variant="subtle" aria-label={t('send')} loading={sending} disabled={!body.trim() || !currentChannel}>➜</ActionIcon>} />
+          <Box component="form" px="xl" py="md" onSubmit={sendMessage}>
+            <TextInput aria-label={t('newMessage')} placeholder={t('messagePlaceholder')} size="md" value={body} onChange={(event) => setBody(event.currentTarget.value)} disabled={sending || !currentChannel} error={error || undefined} rightSection={<ActionIcon type="submit" variant="subtle" aria-label={t('send')} loading={sending} disabled={!body.trim() || !currentChannel}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 12h10m-4-4 4 4-4 4" /></svg></ActionIcon>} />
           </Box>
         </Flex>
         </Flex>

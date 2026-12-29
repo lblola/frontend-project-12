@@ -53,7 +53,7 @@ function ChannelModal({ modal, channels }) {
   const titles = { add: t('addChannel'), rename: t('renameChannel'), remove: t('removeChannel') }
 
   return (
-    <Modal opened onClose={() => setModal(null)} title={titles[modal.type]} closeButtonProps={{ 'aria-label': t('close') }} closeOnClickOutside={!mutation.isPending} closeOnEscape={!mutation.isPending} withCloseButton={!mutation.isPending} centered>
+    <Modal opened onClose={() => setModal(null)} title={titles[modal.type]} size={440} radius="md" closeButtonProps={{ 'aria-label': t('close') }} closeOnClickOutside={!mutation.isPending} closeOnEscape={!mutation.isPending} withCloseButton={!mutation.isPending} centered>
       <form onSubmit={modal.type === 'remove' ? (event) => { event.preventDefault(); mutation.mutate() } : form.onSubmit(({ name }) => mutation.mutate(name))}>
         {modal.type === 'remove' ? <Text>{t('confirm')}</Text> : <TextInput label={t('channelName')} data-autofocus disabled={mutation.isPending} {...form.getInputProps('name')} />}
         {mutation.isError && <Text c="red" mt="sm" role="alert">{t('channelError')}</Text>}

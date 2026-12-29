@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Anchor, Button, Center, Container, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Anchor, Box, Button, Container, Group, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useForm } from '@mantine/form'
 import { BrowserRouter, Link, Navigate, Route, Routes, useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
@@ -10,6 +10,8 @@ import { useNotifications } from './notificationContext.js'
 import { useQueryClient } from '@tanstack/react-query'
 import useChatStore from './chatStore.js'
 import routes from './routes.js'
+import AuthLayout from './AuthLayout.jsx'
+import notFoundImage from './assets/not-found.png'
 
 function Login() {
   const { t } = useTranslation()
@@ -50,19 +52,16 @@ function Login() {
   }
 
   return (
-    <Center mih="calc(100vh - 70px)" p="md">
-      <Paper withBorder shadow="sm" radius="md" p={{ base: 'xl', sm: 48 }} w="100%" maw={600}>
-        <Title order={1} ta="center" mb="xl">{t('login')}</Title>
+    <AuthLayout>
+        <Title order={1} size="h2" ta="center" mb="xl">{t('login')}</Title>
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
-            <TextInput label={t('nickname')} name="username" size="md" {...form.getInputProps('username')} />
-            <PasswordInput label={t('password')} name="password" size="md" visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('password')} error={error || undefined} />
-            <Button type="submit" variant="outline" size="md" loading={loading}>{t('login')}</Button>
+            <TextInput label={t('nickname')} name="username" size="sm" {...form.getInputProps('username')} />
+            <PasswordInput label={t('password')} name="password" size="sm" visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('password')} error={error || undefined} />
+            <Button type="submit" variant="outline" size="sm" loading={loading}>{t('login')}</Button>
           </Stack>
         </form>
-        <Text ta="center" mt="xl">{t('noAccount')} <Anchor component={Link} to="/signup">{t('signup')}</Anchor></Text>
-      </Paper>
-    </Center>
+    </AuthLayout>
   )
 }
 
@@ -99,8 +98,8 @@ function App({ socket }) {
   return (
     <BrowserRouter>
       <Paper component="header" withBorder radius={0}>
-        <Container size="xl">
-          <Group justify="space-between" h={70}>
+        <Container size={1140}>
+          <Group justify="space-between" h={55}>
             <Anchor component={Link} to="/" c="dark" fw={700} size="xl" underline="never">{t('appName')}</Anchor>
             {token && username && <Button variant="outline" onClick={logout}>{t('logout')}</Button>}
           </Group>
@@ -111,7 +110,8 @@ function App({ socket }) {
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/404" element={
-          <Stack align="center" gap="md" pt={100}>
+          <Stack align="center" gap="md" pt={44}>
+            <Box w={270} h={250} style={{ backgroundImage: `url(${notFoundImage})`, backgroundSize: '1280px 800px', backgroundPosition: 'center -100px', backgroundRepeat: 'no-repeat' }} />
             <Title order={2} c="dimmed">{t('notFound')}</Title>
             <Text c="dimmed">{t('goTo')} <Anchor component={Link} to="/">{t('homePage')}</Anchor></Text>
           </Stack>

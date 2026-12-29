@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import { Button, Center, Paper, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Button, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
 import { useTranslation } from 'react-i18next'
 import { useNotifications } from './notificationContext.js'
 import routes from './routes.js'
+import AuthLayout from './AuthLayout.jsx'
 
 function Signup() {
   const { t } = useTranslation()
@@ -50,20 +51,18 @@ function Signup() {
   }
 
   return (
-    <Center mih="calc(100vh - 70px)" p="md">
-      <Paper withBorder shadow="sm" radius="md" p={{ base: 'xl', sm: 48 }} w="100%" maw={600}>
-        <Title order={1} ta="center" mb="xl">{t('signup')}</Title>
+    <AuthLayout signup>
+        <Title order={1} size="h2" ta="center" mb="xl">{t('signup')}</Title>
         <form onSubmit={form.onSubmit(handleSubmit)}>
           <Stack gap="md">
-            <TextInput label={t('username')} name="username" size="md" autoFocus disabled={loading} {...form.getInputProps('username')} />
-            <PasswordInput label={t('password')} name="password" size="md" disabled={loading} visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('password')} />
-            <PasswordInput label={t('confirmPassword')} name="confirmPassword" size="md" disabled={loading} visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('confirmPassword')} />
+            <TextInput label={t('username')} name="username" size="sm" autoFocus disabled={loading} {...form.getInputProps('username')} />
+            <PasswordInput label={t('password')} name="password" size="sm" disabled={loading} visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('password')} />
+            <PasswordInput label={t('confirmPassword')} name="confirmPassword" size="sm" disabled={loading} visibilityToggleButtonProps={{ 'aria-label': t('togglePassword') }} {...form.getInputProps('confirmPassword')} />
             {error && <Text c="red" role="alert">{error}</Text>}
-            <Button type="submit" variant="outline" size="md" loading={loading}>{t('register')}</Button>
+            <Button type="submit" variant="outline" size="sm" loading={loading}>{t('register')}</Button>
           </Stack>
         </form>
-      </Paper>
-    </Center>
+    </AuthLayout>
   )
 }
 
