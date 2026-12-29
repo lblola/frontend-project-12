@@ -1,7 +1,11 @@
-import { create } from 'zustand'
+import { createContext, useContext } from 'react'
+import { useStore } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 import { persist } from 'zustand/middleware'
 
-const useAuthStore = create(persist(
+export const AuthContext = createContext(null)
+
+export const createAuthStore = () => createStore(persist(
   (set) => ({
     token: null,
     username: null,
@@ -10,4 +14,6 @@ const useAuthStore = create(persist(
   { name: 'auth' },
 ))
 
-export default useAuthStore
+export default function useAuthStore(selector) {
+  return useStore(useContext(AuthContext), selector)
+}

@@ -6,10 +6,13 @@ import useAuthStore from './authStore.js'
 import Chat from './Chat.jsx'
 import Signup from './Signup.jsx'
 import { useTranslation } from 'react-i18next'
-import { notifications } from '@mantine/notifications'
+import { useNotifications } from './notificationContext.js'
+import { useQueryClient } from '@tanstack/react-query'
+import useChatStore from './chatStore.js'
 
 function Login() {
   const { t } = useTranslation()
+  const notifications = useNotifications()
   const navigate = useNavigate()
   const setUser = useAuthStore((state) => state.setUser)
   const [error, setError] = useState('')
@@ -64,9 +67,20 @@ function Login() {
 
 function App({ socket }) {
   const { t } = useTranslation()
+  const notifications = useNotifications()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const setUser = useAuthStore((state) => state.setUser)
+  const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
+  const setModal = useChatStore((state) => state.setModal)
+  const queryClient = useQueryClient()
+
+  const logout = () => {
+    setUser({ token: null, username: null })
+    setCurrentChannelId(null)
+    setModal(null)
+    queryClient.clear()
+  }
 
   useEffect(() => {
     const showOffline = () => notifications.show({ id: 'offline', color: 'red', message: t('offline'), autoClose: false })
@@ -79,7 +93,7 @@ function App({ socket }) {
       window.removeEventListener('online', hideOffline)
       notifications.hide('offline')
     }
-  }, [t])
+  }, [t, notifications])
 
   return (
     <BrowserRouter>
@@ -87,7 +101,7 @@ function App({ socket }) {
         <Container size="xl">
           <Group justify="space-between" h={70}>
             <Anchor component={Link} to="/" c="dark" fw={700} size="xl" underline="never">{t('appName')}</Anchor>
-            {token && username && <Button variant="outline" onClick={() => setUser({ token: null, username: null })}>{t('logout')}</Button>}
+            {token && username && <Button variant="outline" onClick={logout}>{t('logout')}</Button>}
           </Group>
         </Container>
       </Paper>

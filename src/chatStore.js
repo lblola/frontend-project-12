@@ -1,10 +1,18 @@
-import { create } from 'zustand'
+import { createContext, useContext } from 'react'
+import { useStore } from 'zustand'
+import { createStore } from 'zustand/vanilla'
 
-const useChatStore = create((set) => ({
+export const ChatContext = createContext(null)
+
+export const createChatStore = () => createStore((set) => ({
   currentChannelId: null,
   setCurrentChannelId: (currentChannelId) => set({ currentChannelId }),
   modal: null,
   setModal: (modal) => set({ modal }),
 }))
 
-export default useChatStore
+export const useChatStoreApi = () => useContext(ChatContext)
+
+export default function useChatStore(selector) {
+  return useStore(useChatStoreApi(), selector)
+}

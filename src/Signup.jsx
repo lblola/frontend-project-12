@@ -4,10 +4,11 @@ import { hasLength, useForm } from '@mantine/form'
 import { useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
 import { useTranslation } from 'react-i18next'
-import { notifications } from '@mantine/notifications'
+import { useNotifications } from './notificationContext.js'
 
 function Signup() {
   const { t } = useTranslation()
+  const notifications = useNotifications()
   const navigate = useNavigate()
   const setUser = useAuthStore((state) => state.setUser)
   const [loading, setLoading] = useState(false)

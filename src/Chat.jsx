@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react'
 import { ActionIcon, Box, Button, Container, Flex, Group, Menu, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import useAuthStore from './authStore.js'
-import useChatStore from './chatStore.js'
+import useChatStore, { useChatStoreApi } from './chatStore.js'
 import ChannelModal from './ChannelModal.jsx'
 import { useTranslation } from 'react-i18next'
-import { notifications } from '@mantine/notifications'
+import { useNotifications } from './notificationContext.js'
 import filter from './profanity.js'
 
 async function getData(path, token) {
@@ -18,6 +18,8 @@ async function getData(path, token) {
 
 function Chat({ socket }) {
   const { t } = useTranslation()
+  const notifications = useNotifications()
+  const chatStore = useChatStoreApi()
   const token = useAuthStore((state) => state.token)
   const username = useAuthStore((state) => state.username)
   const queryClient = useQueryClient()
@@ -42,7 +44,7 @@ function Chat({ socket }) {
     socket.on('newMessage', refresh)
     const refreshChannels = () => queryClient.invalidateQueries({ queryKey: ['channels', token] })
     const removeChannel = ({ id }) => {
-      if (useChatStore.getState().currentChannelId === id) useChatStore.getState().setCurrentChannelId(null)
+      if (chatStore.getState().currentChannelId === id) chatStore.getState().setCurrentChannelId(null)
       refreshChannels()
       refresh()
     }
@@ -58,7 +60,7 @@ function Chat({ socket }) {
       socket.off('removeChannel', removeChannel)
       socket.off('connect', reconnect)
     }
-  }, [socket, token, queryClient])
+  }, [socket, token, queryClient, chatStore])
 
   const sendMessage = async (event) => {
     event.preventDefault()
@@ -98,7 +100,7 @@ function Chat({ socket }) {
         <Stack component="aside" gap="xs" bg="gray.0" p="md" w={{ base: 130, sm: 230 }} style={{ borderRight: '1px solid var(--mantine-color-gray-3)' }}>
           <Group justify="space-between" mb="md" wrap="nowrap">
             <Title order={3}>{t('channels')}</Title>
-            <ActionIcon variant="subtle" aria-label={t('addChannel')} onClick={() => setModal({ type: 'add' })}>＋</ActionIcon>
+            <ActionIcon variant="subtle" aria-label="+" onClick={() => setModal({ type: 'add' })}>+</ActionIcon>
           </Group>
           <ScrollArea flex={1}>
           {channels.data.map((channel) => (

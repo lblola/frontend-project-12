@@ -2,13 +2,15 @@ import { Button, Group, Modal, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import useAuthStore from './authStore.js'
-import useChatStore from './chatStore.js'
+import useChatStore, { useChatStoreApi } from './chatStore.js'
 import { useTranslation } from 'react-i18next'
-import { notifications } from '@mantine/notifications'
+import { useNotifications } from './notificationContext.js'
 import filter from './profanity.js'
 
 function ChannelModal({ modal, channels }) {
   const { t } = useTranslation()
+  const notifications = useNotifications()
+  const chatStore = useChatStoreApi()
   const token = useAuthStore((state) => state.token)
   const setModal = useChatStore((state) => state.setModal)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
@@ -42,7 +44,7 @@ function ChannelModal({ modal, channels }) {
         queryClient.invalidateQueries({ queryKey: ['messages', token] }),
       ])
       if (modal.type === 'add') setCurrentChannelId(channel.id)
-      if (modal.type === 'remove' && useChatStore.getState().currentChannelId === modal.channel.id) setCurrentChannelId(null)
+      if (modal.type === 'remove' && chatStore.getState().currentChannelId === modal.channel.id) setCurrentChannelId(null)
       setModal(null)
     },
     onError: () => notifications.show({ id: 'channel-error', color: 'red', message: t('channelError') }),
