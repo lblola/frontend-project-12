@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router'
 import useAuthStore from './authStore.js'
 import { useTranslation } from 'react-i18next'
 import { useNotifications } from './notificationContext.js'
+import routes from './routes.js'
 
 function Signup() {
   const { t } = useTranslation()
@@ -26,7 +27,7 @@ function Signup() {
     setError('')
     setLoading(true)
     try {
-      const response = await fetch('/api/v1/signup', {
+      const response = await fetch(routes.signup(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username: username.trim(), password }),

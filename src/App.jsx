@@ -9,6 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useNotifications } from './notificationContext.js'
 import { useQueryClient } from '@tanstack/react-query'
 import useChatStore from './chatStore.js'
+import routes from './routes.js'
 
 function Login() {
   const { t } = useTranslation()
@@ -25,7 +26,7 @@ function Login() {
     setError('')
     setLoading(true)
     try {
-      const response = await fetch('/api/v1/login', {
+      const response = await fetch(routes.login(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),

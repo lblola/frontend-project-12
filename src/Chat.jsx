@@ -7,9 +7,10 @@ import ChannelModal from './ChannelModal.jsx'
 import { useTranslation } from 'react-i18next'
 import { useNotifications } from './notificationContext.js'
 import filter from './profanity.js'
+import routes from './routes.js'
 
 async function getData(path, token) {
-  const response = await fetch(`/api/v1/${path}`, {
+  const response = await fetch(path, {
     headers: { Authorization: `Bearer ${token}` },
   })
   if (!response.ok) throw new Error('Request failed')
@@ -32,11 +33,11 @@ function Chat({ socket }) {
   const setModal = useChatStore((state) => state.setModal)
   const channels = useQuery({
     queryKey: ['channels', token],
-    queryFn: () => getData('channels', token),
+    queryFn: () => getData(routes.channels(), token),
   })
   const messages = useQuery({
     queryKey: ['messages', token],
-    queryFn: () => getData('messages', token),
+    queryFn: () => getData(routes.messages(), token),
   })
 
   useEffect(() => {
@@ -69,7 +70,7 @@ function Chat({ socket }) {
     setError('')
     setSending(true)
     try {
-      const response = await fetch('/api/v1/messages', {
+      const response = await fetch(routes.messages(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: JSON.stringify({ body: filter.clean(text), channelId: currentChannel.id, username }),

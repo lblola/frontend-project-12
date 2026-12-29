@@ -6,6 +6,7 @@ import useChatStore, { useChatStoreApi } from './chatStore.js'
 import { useTranslation } from 'react-i18next'
 import { useNotifications } from './notificationContext.js'
 import filter from './profanity.js'
+import routes from './routes.js'
 
 function ChannelModal({ modal, channels }) {
   const { t } = useTranslation()
@@ -26,8 +27,8 @@ function ChannelModal({ modal, channels }) {
     networkMode: 'always',
     mutationFn: async (name) => {
       const method = { add: 'POST', rename: 'PATCH', remove: 'DELETE' }[modal.type]
-      const path = modal.type === 'add' ? '' : `/${modal.channel.id}`
-      const response = await fetch(`/api/v1/channels${path}`, {
+      const path = modal.type === 'add' ? routes.channels() : routes.channel(modal.channel.id)
+      const response = await fetch(path, {
         method,
         headers: { Authorization: `Bearer ${token}`, ...(modal.type !== 'remove' && { 'Content-Type': 'application/json' }) },
         ...(modal.type !== 'remove' && { body: JSON.stringify({ name: filter.clean(name.trim()) }) }),
