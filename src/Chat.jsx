@@ -6,6 +6,7 @@ import useChatStore from './chatStore.js'
 import ChannelModal from './ChannelModal.jsx'
 import { useTranslation } from 'react-i18next'
 import { notifications } from '@mantine/notifications'
+import filter from './profanity.js'
 
 async function getData(path, token) {
   const response = await fetch(`/api/v1/${path}`, {
@@ -69,7 +70,7 @@ function Chat({ socket }) {
       const response = await fetch('/api/v1/messages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-        body: JSON.stringify({ body: text, channelId: currentChannel.id, username }),
+        body: JSON.stringify({ body: filter.clean(text), channelId: currentChannel.id, username }),
         signal: AbortSignal.timeout(15000),
       })
       if (!response.ok) throw new Error('Request failed')
@@ -110,10 +111,10 @@ function Chat({ socket }) {
               miw={0}
               onClick={() => setCurrentChannelId(channel.id)}
             >
-              <Text truncate># {channel.name}</Text>
+              <Text truncate># {filter.clean(channel.name)}</Text>
             </Button>
             {channel.removable && <Menu>
-              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={t('manageChannel', { name: channel.name })}>⌄</ActionIcon></Menu.Target>
+              <Menu.Target><ActionIcon variant="subtle" color="gray" aria-label={t('manageChannel', { name: filter.clean(channel.name) })}>⌄</ActionIcon></Menu.Target>
               <Menu.Dropdown>
                 <Menu.Item onClick={() => setModal({ type: 'remove', channel })}>{t('delete')}</Menu.Item>
                 <Menu.Item onClick={() => setModal({ type: 'rename', channel })}>{t('rename')}</Menu.Item>
@@ -125,14 +126,14 @@ function Chat({ socket }) {
         </Stack>
         <Flex component="main" direction="column" flex={1} miw={0} style={{ minHeight: 0 }}>
           <Box bg="gray.0" p="md" style={{ boxShadow: 'var(--mantine-shadow-xs)' }}>
-            <Title order={4} style={{ overflowWrap: 'anywhere' }}>{currentChannel ? `# ${currentChannel.name}` : t('noChannels')}</Title>
+            <Title order={4} style={{ overflowWrap: 'anywhere' }}>{currentChannel ? `# ${filter.clean(currentChannel.name)}` : t('noChannels')}</Title>
             <Text c="dimmed" size="sm">{t('messageCount', { count })}</Text>
           </Box>
           <ScrollArea flex={1} p="xl" style={{ minHeight: 0 }}>
           <Stack gap="md">
           {channelMessages.map((message) => (
             <Paper key={message.id}>
-              <Text style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {message.body}</Text>
+              <Text style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {filter.clean(message.body)}</Text>
             </Paper>
           ))}
           </Stack>

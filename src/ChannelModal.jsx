@@ -5,6 +5,7 @@ import useAuthStore from './authStore.js'
 import useChatStore from './chatStore.js'
 import { useTranslation } from 'react-i18next'
 import { notifications } from '@mantine/notifications'
+import filter from './profanity.js'
 
 function ChannelModal({ modal, channels }) {
   const { t } = useTranslation()
@@ -13,10 +14,10 @@ function ChannelModal({ modal, channels }) {
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
   const queryClient = useQueryClient()
   const form = useForm({
-    initialValues: { name: modal.channel?.name ?? '' },
+    initialValues: { name: filter.clean(modal.channel?.name ?? '') },
     validate: {
       name: (value) => hasLength({ min: 3, max: 20 }, t('length'))(value.trim())
-        || (channels.some((channel) => channel.id !== modal.channel?.id && channel.name === value.trim()) ? t('uniqueName') : null),
+        || (channels.some((channel) => channel.id !== modal.channel?.id && filter.clean(channel.name) === filter.clean(value.trim())) ? t('uniqueName') : null),
     },
   })
   const mutation = useMutation({
@@ -27,7 +28,7 @@ function ChannelModal({ modal, channels }) {
       const response = await fetch(`/api/v1/channels${path}`, {
         method,
         headers: { Authorization: `Bearer ${token}`, ...(modal.type !== 'remove' && { 'Content-Type': 'application/json' }) },
-        ...(modal.type !== 'remove' && { body: JSON.stringify({ name: name.trim() }) }),
+        ...(modal.type !== 'remove' && { body: JSON.stringify({ name: filter.clean(name.trim()) }) }),
         signal: AbortSignal.timeout(15000),
       })
       if (!response.ok) throw new Error('Request failed')
