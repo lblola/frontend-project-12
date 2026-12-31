@@ -1,12 +1,12 @@
 import { Button, Group, Modal, Text, TextInput } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import useAuthStore from './authStore.js'
-import useChatStore, { useChatStoreApi } from './chatStore.js'
+import useAuthStore from '../authStore.js'
+import useChatStore, { useChatStoreApi } from '../chatStore.js'
 import { useTranslation } from 'react-i18next'
-import { useNotifications } from './notificationContext.js'
-import filter from './profanity.js'
-import routes from './routes.js'
+import { useNotifications } from '../notificationContext.js'
+import filter from '../profanity.js'
+import routes from '../routes.js'
 
 function ChannelModal({ modal, channels }) {
   const { t } = useTranslation()

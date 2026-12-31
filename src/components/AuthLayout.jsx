@@ -1,8 +1,8 @@
 import { Anchor, Box, Center, Divider, Flex, Image, Paper, Text } from '@mantine/core'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import loginImage from './assets/avatar.jpg'
-import signupImage from './assets/avatar_1.jpg'
+import loginImage from '../assets/avatar.jpg'
+import signupImage from '../assets/avatar_1.jpg'
 
 export default function AuthLayout({ children, signup = false }) {
   const { t } = useTranslation()

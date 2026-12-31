@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react'
 import { ActionIcon, Box, Button, Container, Flex, Group, Menu, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import useAuthStore from './authStore.js'
-import useChatStore, { useChatStoreApi } from './chatStore.js'
-import ChannelModal from './ChannelModal.jsx'
+import useAuthStore from '../authStore.js'
+import useChatStore, { useChatStoreApi } from '../chatStore.js'
+import ChannelModal from '../components/ChannelModal.jsx'
 import { useTranslation } from 'react-i18next'
-import { useNotifications } from './notificationContext.js'
-import filter from './profanity.js'
-import routes from './routes.js'
+import { useNotifications } from '../notificationContext.js'
+import filter from '../profanity.js'
+import routes from '../routes.js'
 
 async function getData(path, token) {
   const response = await fetch(path, {

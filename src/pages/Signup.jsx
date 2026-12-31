@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { Button, PasswordInput, Stack, Text, TextInput, Title } from '@mantine/core'
 import { hasLength, useForm } from '@mantine/form'
 import { useNavigate } from 'react-router'
-import useAuthStore from './authStore.js'
+import useAuthStore from '../authStore.js'
 import { useTranslation } from 'react-i18next'
-import { useNotifications } from './notificationContext.js'
-import routes from './routes.js'
-import AuthLayout from './AuthLayout.jsx'
+import { useNotifications } from '../notificationContext.js'
+import routes from '../routes.js'
+import AuthLayout from '../components/AuthLayout.jsx'
 
 function Signup() {
   const { t } = useTranslation()
