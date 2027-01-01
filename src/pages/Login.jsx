@@ -15,7 +15,13 @@ export default function Login() {
   const setUser = useAuthStore((state) => state.setUser)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const form = useForm({ initialValues: { username: '', password: '' } })
+  const form = useForm({
+    initialValues: { username: '', password: '' },
+    validate: {
+      username: (value) => value.trim() ? null : t('required'),
+      password: (value) => value ? null : t('required'),
+    },
+  })
 
   const handleSubmit = async (values) => {
     setError('')
