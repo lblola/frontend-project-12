@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ActionIcon, Box, Button, Container, Flex, Group, Menu, Paper, ScrollArea, Stack, Text, TextInput, Title } from '@mantine/core'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import useAuthStore from '../authStore.js'
@@ -27,6 +27,7 @@ function Chat({ socket }) {
   const [body, setBody] = useState('')
   const [sending, setSending] = useState(false)
   const [error, setError] = useState('')
+  const lastMessageRef = useRef(null)
   const currentChannelId = useChatStore((state) => state.currentChannelId)
   const setCurrentChannelId = useChatStore((state) => state.setCurrentChannelId)
   const modal = useChatStore((state) => state.modal)
@@ -63,6 +64,10 @@ function Chat({ socket }) {
     }
   }, [socket, token, queryClient, chatStore])
 
+  useEffect(() => {
+    lastMessageRef.current?.scrollIntoView({ block: 'end' })
+  }, [currentChannelId, messages.data])
+
   const sendMessage = async (event) => {
     event.preventDefault()
     const text = body.trim()
@@ -93,6 +98,7 @@ function Chat({ socket }) {
   const currentChannel = channels.data.find((channel) => channel.id === currentChannelId) ?? channels.data.find((channel) => channel.name === 'general') ?? channels.data[0]
   const channelMessages = messages.data.filter((message) => message.channelId === currentChannel?.id)
   const count = channelMessages.length
+
 
   return (
     <Container size={1172} py="md">
@@ -138,13 +144,13 @@ function Chat({ socket }) {
           </Box>
           <ScrollArea flex={1} p="xl" style={{ minHeight: 0 }}>
           <Stack gap="md">
-          {channelMessages.map((message) => (
-            <Text key={message.id} size="md" style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {filter.clean(message.body)}</Text>
+          {channelMessages.map((message, index) => (
+            <Text key={message.id} ref={index === channelMessages.length - 1 ? lastMessageRef : undefined} size="md" style={{ overflowWrap: 'anywhere' }}><Text component="span" fw={700}>{message.username}</Text>: {filter.clean(message.body)}</Text>
           ))}
           </Stack>
           </ScrollArea>
           <Box component="form" px="xl" py="md" onSubmit={sendMessage}>
-            <TextInput aria-label={t('newMessage')} placeholder={t('messagePlaceholder')} size="md" value={body} onChange={(event) => setBody(event.currentTarget.value)} disabled={sending || !currentChannel} error={error || undefined} rightSection={<ActionIcon type="submit" variant="subtle" aria-label={t('send')} loading={sending} disabled={!body.trim() || !currentChannel}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 12h10m-4-4 4 4-4 4" /></svg></ActionIcon>} />
+            <TextInput aria-label={t('newMessage')} placeholder={t('messagePlaceholder')} size="md" autoFocus value={body} onChange={(event) => setBody(event.currentTarget.value)} disabled={sending || !currentChannel} error={error || undefined} rightSection={<ActionIcon type="submit" variant="subtle" aria-label={t('send')} loading={sending} disabled={!body.trim() || !currentChannel}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" /><path d="M7 12h10m-4-4 4 4-4 4" /></svg></ActionIcon>} />
           </Box>
         </Flex>
         </Flex>
