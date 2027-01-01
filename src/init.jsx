@@ -32,7 +32,7 @@ export default async function init(socket) {
   document.title = i18n.t('appName')
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nextProvider i18n={i18n}><AuthContext.Provider value={authStore}><ChatContext.Provider value={chatStore}><NotificationContext.Provider value={notifications}><MantineProvider><Notifications store={notificationStore} position="bottom-right" /><App socket={socket} /></MantineProvider></NotificationContext.Provider></ChatContext.Provider></AuthContext.Provider></I18nextProvider>
+      <I18nextProvider i18n={i18n}><AuthContext.Provider value={authStore}><ChatContext.Provider value={chatStore}><NotificationContext.Provider value={notifications}><MantineProvider><Notifications store={notificationStore} position="bottom-right" style={{ pointerEvents: 'none' }} /><App socket={socket} /></MantineProvider></NotificationContext.Provider></ChatContext.Provider></AuthContext.Provider></I18nextProvider>
     </QueryClientProvider>
   )
 }
